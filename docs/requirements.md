@@ -7,12 +7,13 @@ The package has no runtime dependencies and runs in any browser from the last fe
 
 Each integration needs its own library, already in your project:
 
-| Entry point            | Needs                 |
-| ---------------------- | --------------------- |
-| `@javaabu/i18n`        | Nothing               |
-| `@javaabu/i18n/react`  | React 18 or 19        |
-| `@javaabu/i18n/vue`    | Vue 3.3 or later      |
-| `@javaabu/i18n/jquery` | Any version of jQuery |
+| Entry point                                                  | Needs                                   |
+| ------------------------------------------------------------ | --------------------------------------- |
+| `@javaabu/i18n`                                              | Nothing                                 |
+| `@javaabu/i18n/react`                                        | React 18 or 19                          |
+| `@javaabu/i18n/vue`                                          | Vue 3.3 or later                        |
+| `@javaabu/i18n/jquery`                                       | Any version of jQuery                   |
+| `@javaabu/i18n/date-fns`, `/date-fns/react`, `/date-fns/vue` | date-fns 4, and React or Vue for theirs |
 
 Vue 2 isn't supported.
 

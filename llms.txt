@@ -14,6 +14,7 @@ Paths are relative to this file. In a project, that's node_modules/@javaabu/i18n
 - JSON lines don't fall back; language file lines do. This matches Laravel.
 - In Dhivehi, `trans_choice('one|many', 5)` returns `one`, because Laravel has no plural rule for `dv`. Write ranges for Dhivehi lines: `{1} …|[2,*] …`.
 - The result isn't escaped. Escape anything you insert before using it as HTML.
+- Format numbers, MVR amounts and dates with `formatNumber()`, `formatCurrency()` and `formatDate()` from `@javaabu/i18n/date-fns` (or their `useFormat…()` hooks in React and Vue), not `toLocaleString()` or hand-built strings. Browsers have no Dhivehi date data; the `dv` date-fns locale does.
 
 ## Docs
 
@@ -25,8 +26,9 @@ Paths are relative to this file. In a project, that's node_modules/@javaabu/i18n
 - [Locale and direction](docs/basic-usage/locale-and-direction.md): detection, fallback, switching, RTL
 - [Loading translations](docs/basic-usage/loading-translations.md): window.Lang, URLs, bundled files, server data
 - [File formats](docs/basic-usage/file-formats.md): every accepted shape and format, custom formats
-- [React](docs/frameworks/react.md): useTranslation(), Inertia, server rendering
-- [Vue](docs/frameworks/vue.md): the plugin, templates, useTranslation()
+- [Formatting dates, numbers and money](docs/basic-usage/formatting.md): formatNumber(), formatCurrency() for MVR, locale conventions, formatDate() and the Dhivehi date-fns locale
+- [React](docs/frameworks/react.md): useTranslation(), formatting hooks, Inertia, server rendering
+- [Vue](docs/frameworks/vue.md): the plugin, templates, useTranslation(), formatting composables
 - [jQuery](docs/frameworks/jquery.md): $.__(), $(el).translate()
 - [Vanilla JS](docs/frameworks/vanilla-js.md): globals, data-trans attributes
 - [API reference](docs/api-reference.md): every function, option and entry point

@@ -24,7 +24,9 @@
     "react",
     "vue",
     "jquery",
-    "javaabu"
+    "javaabu",
+    "date-fns",
+    "dhivehi"
   ],
   "type": "module",
   "sideEffects": [
@@ -70,6 +72,21 @@
       "import": "./dist/global.js",
       "require": "./dist/global.cjs"
     },
+    "./date-fns": {
+      "types": "./dist/date-fns/index.d.ts",
+      "import": "./dist/date-fns/index.js",
+      "require": "./dist/date-fns/index.cjs"
+    },
+    "./date-fns/react": {
+      "types": "./dist/date-fns/react.d.ts",
+      "import": "./dist/date-fns/react.js",
+      "require": "./dist/date-fns/react.cjs"
+    },
+    "./date-fns/vue": {
+      "types": "./dist/date-fns/vue.d.ts",
+      "import": "./dist/date-fns/vue.js",
+      "require": "./dist/date-fns/vue.cjs"
+    },
     "./browser": "./dist/i18n.iife.js",
     "./package.json": "./package.json"
   },
@@ -95,10 +112,14 @@
     "examples:build": "vite build --config examples/vite.config.ts"
   },
   "peerDependencies": {
+    "date-fns": "^4.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "vue": "^3.3.0"
   },
   "peerDependenciesMeta": {
+    "date-fns": {
+      "optional": true
+    },
     "react": {
       "optional": true
     },
@@ -119,6 +140,7 @@
     "@vitejs/plugin-vue": "^6.0.10",
     "@vitest/coverage-v8": "^5.0.5",
     "@vue/compiler-sfc": "^3.5.44",
+    "date-fns": "^4.4.0",
     "eslint": "^10.14.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",

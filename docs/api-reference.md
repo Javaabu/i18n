@@ -31,6 +31,12 @@ sidebar_position: 1.32
 | `dhivehiPluralRule`                              | A [plural rule](./basic-usage/pluralization#dhivehi) for `dv`  |
 | `createTranslator(options?)`                     | A separate translator, for server rendering                    |
 
+| Function                                                 | What it does                                                                                               |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `formatNumber(value, options?, locale?)`                 | [`Intl.NumberFormat`](./basic-usage/formatting#numbers) with the locale's digits. `""` if empty            |
+| `formatCurrency(value, { decimals, compact }?, locale?)` | An [MVR amount](./basic-usage/formatting#rufiyaa-amounts) in the locale's wording                          |
+| `getConventions(locale?)`                                | The locale's [`weekStartsOn`, `hourCycle` and `numberLocale`](./basic-usage/formatting#locale-conventions) |
+
 # Options
 
 `configure()` can be called again at any time. A new `locale` or `fallback` works like `setLocale()` and `setFallback()`: subscribers hear about it and the loader fetches it. A new `loader` fetches the current and fallback locales again, and anything the old loader is still fetching is ignored when it arrives.
@@ -43,6 +49,7 @@ sidebar_position: 1.32
 | `loader`      |                                       | A URL (`{locale}` is filled in) or a function returning a locale's lines |
 | `format`      | From the URL or content               | The format of what a loader returns                                      |
 | `pluralRules` |                                       | Plural rules by locale: `{ dv: (n) => (n === 1 ? 0 : 1) }`               |
+| `conventions` | `en` and `dv` built in                | Formatting conventions by locale: `{ fr: { weekStartsOn: 1 } }`          |
 
 # Translator
 
@@ -50,11 +57,14 @@ sidebar_position: 1.32
 
 # Entry points
 
-| Import                 | Exports                                                                 |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `@javaabu/i18n`        | Everything above                                                        |
-| `@javaabu/i18n/react`  | `useTranslation()`, `I18nProvider`                                      |
-| `@javaabu/i18n/vue`    | `i18n` (the plugin), `useTranslation()`                                 |
-| `@javaabu/i18n/jquery` | `installJQuery($, translator?)`                                         |
-| `@javaabu/i18n/global` | Nothing. Installs the helpers on `window`, and on jQuery if it's loaded |
-| `dist/i18n.iife.js`    | The same as `global`, plus everything above on `window.I18n`            |
+| Import                         | Exports                                                                                                                                                                                              |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@javaabu/i18n`                | Everything above                                                                                                                                                                                     |
+| `@javaabu/i18n/react`          | `useTranslation()`, `I18nProvider`, `useFormatNumber()`, `useFormatCurrency()`, `useConventions()`                                                                                                   |
+| `@javaabu/i18n/vue`            | `i18n` (the plugin), `useTranslation()`, `useFormatNumber()`, `useFormatCurrency()`, `useConventions()`                                                                                              |
+| `@javaabu/i18n/date-fns`       | `formatDate(date, pattern?, locale?, translator?)`, `dv` (the Dhivehi date-fns locale), `getDateFnsLocale(locale?, translator?)`, `registerDateFnsLocale(locale, dateFnsLocale)`. Needs `date-fns` 4 |
+| `@javaabu/i18n/date-fns/react` | `useFormatDate()`                                                                                                                                                                                    |
+| `@javaabu/i18n/date-fns/vue`   | `useFormatDate()`                                                                                                                                                                                    |
+| `@javaabu/i18n/jquery`         | `installJQuery($, translator?)`                                                                                                                                                                      |
+| `@javaabu/i18n/global`         | Nothing. Installs the helpers on `window`, and on jQuery if it's loaded                                                                                                                              |
+| `dist/i18n.iife.js`            | The same as `global`, plus everything above on `window.I18n`                                                                                                                                         |

@@ -40,6 +40,25 @@ export interface TranslatorOptions {
   format?: string
   /** Per-locale plural index overrides, for locales Laravel's table doesn't cover. */
   pluralRules?: Record<string, PluralRule>
+  /** Per-locale formatting conventions, adding locales or overriding the built-in `en` and `dv` ones. */
+  conventions?: Record<string, Partial<LocaleConventions>>
+}
+
+/** How a locale writes dates, times and numbers. */
+export interface LocaleConventions {
+  /** The first day of the week: 0 is Sunday, 6 is Saturday. */
+  weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  /** The usual clock: 12 hours with AM/PM, or 24 hours. */
+  hourCycle: 12 | 24
+  /** The locale given to `Intl.NumberFormat`. Dhivehi uses `en`: Western digits are what the Maldives writes. */
+  numberLocale: string
+}
+
+export interface FormatCurrencyOptions {
+  /** Decimal places. Defaults to 2. */
+  decimals?: number
+  /** The short form: `MVR 1.2K`. */
+  compact?: boolean
 }
 
 export type PluralRule = (number: number) => number

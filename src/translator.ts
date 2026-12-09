@@ -1,9 +1,19 @@
+import {
+  BUILT_IN_CONVENTIONS,
+  BUILT_IN_CURRENCY_LINES,
+  CURRENCY_LINE,
+  DEFAULT_CONVENTIONS,
+  isolate,
+  numberFormat,
+} from "./format.js"
 import { formatFromPath, parseFile } from "./formats.js"
 import { detectFallbackLocale, detectLocale, isRtlLocale, localeChain, normalizeLocale } from "./locale.js"
 import { chooseMessage } from "./message-selector.js"
 import type {
   Countable,
+  FormatCurrencyOptions,
   Loader,
+  LocaleConventions,
   LoadOptions,
   MessageValue,
   Messages,
@@ -181,6 +191,7 @@ export class Translator {
   private readonly pending = new Map<string, Promise<void>>()
   private readonly loaded = new Set<string>()
   private readonly pluralRules = new Map<string, PluralRule>()
+  private readonly conventions = new Map<string, Partial<LocaleConventions>>()
   private locale?: string
   private fallback?: string | null
   private loader?: Loader
@@ -226,6 +237,14 @@ export class Translator {
 
     for (const [locale, rule] of Object.entries(options.pluralRules ?? {})) {
       this.pluralRules.set(normalizeLocale(locale), rule)
+    }
+
+    for (const [locale, conventions] of Object.entries(options.conventions ?? {})) {
+      const name = normalizeLocale(locale)
+      const defined = Object.entries(conventions ?? {}).filter(([, value]) => value !== undefined)
+
+      this.conventions.set(name, { ...this.conventions.get(name), ...Object.fromEntries(defined) })
+      changed = true
     }
 
     if (options.messages !== undefined) this.load(options.messages)
@@ -290,6 +309,68 @@ export class Translator {
   getDirection = (locale?: string | null): "rtl" | "ltr" => (this.isRtl(locale) ? "rtl" : "ltr")
 
   isRtl = (locale?: string | null): boolean => isRtlLocale(locale || this.getLocale())
+
+  /**
+   * How the current locale, or the one given, writes dates and numbers. `dv_MV` gets what's set for `dv`, and a locale
+   * nobody configured gets the `en` conventions.
+   */
+  getConventions = (locale?: string | null): LocaleConventions => {
+    const target = locale ? normalizeLocale(locale) : this.getLocale()
+    const result: LocaleConventions = { ...DEFAULT_CONVENTIONS }
+
+    // From the language to the most specific locale, so `dv_MV` overrides `dv`.
+    for (const candidate of localeChain(target).reverse()) {
+      if (Object.prototype.hasOwnProperty.call(BUILT_IN_CONVENTIONS, candidate)) {
+        Object.assign(result, BUILT_IN_CONVENTIONS[candidate])
+      }
+
+      Object.assign(result, this.conventions.get(candidate))
+    }
+
+    return result
+  }
+
+  /** `Intl.NumberFormat` with the locale's `numberLocale`. Empty for `null`, `undefined` and `NaN`. */
+  formatNumber = (
+    value: number | null | undefined,
+    options: Intl.NumberFormatOptions = {},
+    locale?: string | null,
+  ): string =>
+    value === null || value === undefined || Number.isNaN(value)
+      ? ""
+      : numberFormat(this.getConventions(locale).numberLocale, options).format(value)
+
+  /**
+   * A Maldivian Rufiyaa amount in the locale's wording: `MVR 1,250.00`, `ރ. 1,250.00`. The wording is the `MVR :amount`
+   * line, so loaded lines can change it, and the amount is wrapped in Unicode isolates to keep its order next to Thaana.
+   */
+  formatCurrency = (
+    value: number | null | undefined,
+    { decimals = 2, compact = false }: FormatCurrencyOptions = {},
+    locale?: string | null,
+  ): string => {
+    const amount = this.formatNumber(
+      value,
+      compact
+        ? { notation: "compact", maximumFractionDigits: 1 }
+        : { minimumFractionDigits: decimals, maximumFractionDigits: decimals },
+      locale,
+    )
+
+    if (amount === "") return ""
+
+    const target = locale ? normalizeLocale(locale) : this.getLocale()
+    const replace = { amount: isolate(amount) }
+
+    if (this.has(CURRENCY_LINE, target)) return this.get(CURRENCY_LINE, replace, target) as string
+
+    const builtIn =
+      localeChain(target).find((candidate) =>
+        Object.prototype.hasOwnProperty.call(BUILT_IN_CURRENCY_LINES, candidate),
+      ) ?? "en"
+
+    return makeReplacements(BUILT_IN_CURRENCY_LINES[builtIn] as string, replace)
+  }
 
   /**
    * Adds lines, merging with what's there. Takes an object or the text of a file, in any of these shapes:

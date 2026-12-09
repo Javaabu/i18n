@@ -1,7 +1,7 @@
 import { compileScript, compileTemplate, parse } from "@vue/compiler-sfc"
 import { createApp, defineComponent, h, nextTick, type Component } from "vue"
 import { Translator } from "./translator"
-import { i18n, useTranslation } from "./vue"
+import { i18n, useConventions, useFormatCurrency, useFormatNumber, useTranslation } from "./vue"
 
 const messages = {
   en: { Message: "Message", apples: { n: "one|many" } },
@@ -152,5 +152,49 @@ describe("useTranslation", () => {
     await nextTick()
 
     expect(element.textContent).toBe("On time")
+  })
+})
+
+describe("format composables", () => {
+  it("follow the plugin's translator, its locale and its conventions", async () => {
+    const translator = new Translator({ locale: "en" })
+    const { element } = mount(
+      defineComponent({
+        setup() {
+          const formatNumber = useFormatNumber()
+          const formatCurrency = useFormatCurrency()
+          const conventions = useConventions()
+
+          return () =>
+            h("p", { "data-hour-cycle": conventions.value.hourCycle }, [
+              formatNumber(1234.5),
+              " | ",
+              formatCurrency(1250),
+              " | ",
+              formatCurrency(1250, { decimals: 0 }, "en"),
+            ])
+        },
+      }),
+      translator,
+    )
+    const p = element.querySelector("p") as HTMLElement
+
+    expect(p.textContent).toBe("1,234.5 | MVR ⁨1,250.00⁩ | MVR ⁨1,250⁩")
+
+    translator.setLocale("dv")
+    await nextTick()
+
+    expect(p.textContent).toBe("1,234.5 | ރ. ⁨1,250.00⁩ | MVR ⁨1,250⁩")
+
+    translator.configure({ conventions: { dv: { hourCycle: 24 } } })
+    await nextTick()
+
+    expect(p.dataset.hourCycle).toBe("24")
+  })
+
+  it("use the shared translator outside a component", () => {
+    expect(useFormatNumber()(1234.5, {}, "dv")).toBe("1,234.5")
+    expect(useFormatCurrency()(1, {}, "dv")).toBe("ރ. ⁨1.00⁩")
+    expect(useConventions("dv").value.numberLocale).toBe("en")
   })
 })

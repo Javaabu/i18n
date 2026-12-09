@@ -1,10 +1,9 @@
-import { computed, hasInjectionContext, inject, shallowRef, type App, type ComputedRef, type ShallowRef } from "vue"
+import { computed, type App, type ComputedRef } from "vue"
 import { translator as defaultTranslator } from "./default-translator.js"
 import type { Translator } from "./translator.js"
-import type { TranslatorOptions } from "./types.js"
+import type { FormatCurrencyOptions, LocaleConventions, TranslatorOptions } from "./types.js"
+import { I18N_KEY, injectTranslator, versionOf } from "./vue-context.js"
 import "./global-types.js"
-
-const I18N_KEY = Symbol("javaabu-i18n")
 
 export interface I18nPluginOptions extends TranslatorOptions {
   /** Use your own instance, e.g. one per request when rendering on the server. */
@@ -21,25 +20,6 @@ export interface UseTranslation {
   direction: ComputedRef<"rtl" | "ltr">
   setLocale: Translator["setLocale"]
   translator: Translator
-}
-
-const versions = new WeakMap<Translator, ShallowRef<number>>()
-
-/** A ref that changes with the translator, so whatever reads a translation in a render or computed follows along. */
-function versionOf(translator: Translator): ShallowRef<number> {
-  let version = versions.get(translator)
-
-  if (!version) {
-    const created = shallowRef(translator.getVersion())
-
-    translator.subscribe(() => {
-      created.value = translator.getVersion()
-    })
-    versions.set(translator, created)
-    version = created
-  }
-
-  return version
 }
 
 function helpersFor(translator: Translator): UseTranslation {
@@ -114,9 +94,55 @@ export const i18n = {
 
 /** The helpers for `<script setup>` and composables. */
 export function useTranslation(): UseTranslation {
-  const translator = hasInjectionContext() ? inject<Translator>(I18N_KEY, defaultTranslator) : defaultTranslator
+  return helpersFor(injectTranslator())
+}
 
-  return helpersFor(translator)
+export type FormatNumber = (
+  value: number | null | undefined,
+  options?: Intl.NumberFormatOptions,
+  locale?: string | null,
+) => string
+
+export type FormatCurrency = (
+  value: number | null | undefined,
+  options?: FormatCurrencyOptions,
+  locale?: string | null,
+) => string
+
+/** `formatNumber()` with the plugin's translator. Called in a render or computed, it follows locale changes. */
+export function useFormatNumber(): FormatNumber {
+  const translator = injectTranslator()
+  const version = versionOf(translator)
+
+  return (value, options, locale) => {
+    void version.value
+
+    return translator.formatNumber(value, options, locale)
+  }
+}
+
+/** `formatCurrency()` with the plugin's translator: `MVR 1,250.00`, `ރ. 1,250.00`. */
+export function useFormatCurrency(): FormatCurrency {
+  const translator = injectTranslator()
+  const version = versionOf(translator)
+
+  return (value, options, locale) => {
+    void version.value
+
+    return translator.formatCurrency(value, options, locale)
+  }
+}
+
+/** The conventions (`weekStartsOn`, `hourCycle`, `numberLocale`) of the current locale, or the one given. */
+export function useConventions(locale?: string | null): ComputedRef<LocaleConventions> {
+  const translator = injectTranslator()
+  const version = versionOf(translator)
+
+  return computed(() => {
+    void version.value
+
+    return translator.getConventions(locale)
+  })
 }
 
 declare module "vue" {

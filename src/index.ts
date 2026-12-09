@@ -10,7 +10,9 @@ export { registerFormat } from "./formats.js"
 export type { FormatParser, ParsedFile } from "./formats.js"
 export type {
   Countable,
+  FormatCurrencyOptions,
   Loader,
+  LocaleConventions,
   LoadOptions,
   Messages,
   MissingKeyHandler,
@@ -36,6 +38,9 @@ export const getDirection = translator.getDirection
 export const isRtl = translator.isRtl
 export const ready = translator.ready
 export const subscribe = translator.subscribe
+export const getConventions = translator.getConventions
+export const formatNumber = translator.formatNumber
+export const formatCurrency = translator.formatCurrency
 
 export function configure(options: TranslatorOptions): typeof translator {
   return translator.configure(options)

@@ -8,6 +8,9 @@ const entries = {
   vue: "src/vue.ts",
   jquery: "src/jquery.ts",
   global: "src/global.ts",
+  "date-fns/index": "src/date-fns/index.ts",
+  "date-fns/react": "src/date-fns/react.tsx",
+  "date-fns/vue": "src/date-fns/vue.ts",
 }
 
 export default defineConfig({
@@ -22,10 +25,11 @@ export default defineConfig({
       formats: ["es", "cjs"],
     },
     rollupOptions: {
-      external: (id) => /^(react|vue)(\/|$)/.test(id),
+      // date-fns is an optional peer, only imported by the date-fns entries.
+      external: (id) => /^(react|vue|date-fns)(\/|$)/.test(id),
       output: {
-        // The React entry uses hooks; mark it for React Server Components.
-        banner: (chunk) => (chunk.name === "react" ? '"use client";' : ""),
+        // The React entries use hooks; mark them for React Server Components.
+        banner: (chunk) => (/(^|\/)react$/.test(chunk.name) ? '"use client";' : ""),
       },
     },
   },

@@ -38,6 +38,13 @@ In React, use the hook rather than the imported `__`, or components won't re-ren
 - Don't add `pluralRules` for `dv` unless the server has the same rule, or the two will disagree.
 - `__()` returns a string in TypeScript. Use `__<Messages>('group')` when a key returns a whole group, and `__<string[]>('messages.days')` for a list (a PHP list in a language file). List items are read by index: `__('messages.days.0')`.
 
+## Dates, numbers and money
+
+- Format with `formatNumber()` and `formatCurrency()` from `@javaabu/i18n`, and `formatDate()` from `@javaabu/i18n/date-fns` (needs `date-fns`). In React use `useFormatNumber()`, `useFormatCurrency()` and `useFormatDate()` (from `@javaabu/i18n/date-fns/react`); in Vue the same names from `@javaabu/i18n/vue` and `@javaabu/i18n/date-fns/vue`.
+- Don't use `toLocaleString()`, `Intl.DateTimeFormat` or a hand-written `"MVR " + amount`: browsers have no Dhivehi date data, and Dhivehi writes Western digits.
+- `formatCurrency()` gives `MVR 1,250.00` / `ރ. 1,250.00`, with the amount wrapped in Unicode isolates. Its wording is the `MVR :amount` line.
+- Use `getConventions().hourCycle` for time pickers and `weekStartsOn` for calendars.
+
 ## RTL
 
 `getDirection()` and `isRtl()` give the direction of the current locale, and `direction` comes with `useTranslation()`. Use `subscribe(syncDocument)` to keep `<html lang dir>` in step with a language switcher.

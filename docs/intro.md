@@ -14,6 +14,7 @@ sidebar_position: 1.0
 - **The same as Laravel.** JSON and group lookups, fallbacks, `:name` / `:Name` / `:NAME` placeholders, `<tag>` callbacks, and pluralization for every locale in Laravel's table. The tests compare against output from the real `Illuminate\Translation\Translator`.
 - **Finds the locale itself** from the page head and `<html lang>`, and knows the text direction, including for Dhivehi.
 - **Loads your existing translations:** the [Laravel JS Localization](https://github.com/rmariuzzo/Laravel-JS-Localization) format (including a `window.Lang` already on the page), JSON, gettext `.po`, XLIFF, `.properties`, ARB, and anything else through `registerFormat()`.
+- **Formats numbers, MVR amounts and dates** for the locale, with a Dhivehi [date-fns](https://date-fns.org) locale for month and weekday names. See [Formatting](./basic-usage/formatting).
 - **No dependencies.** About 5.6 kB gzipped.
 
 Using an AI coding assistant? See [AI assistants](./ai-assistants).

@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { memo } from "react"
 import { renderToString } from "react-dom/server"
-import { I18nProvider, useTranslation } from "./react"
+import { I18nProvider, useConventions, useFormatCurrency, useFormatNumber, useTranslation } from "./react"
 import { translator as defaultTranslator } from "./default-translator"
 import { Translator } from "./translator"
 
@@ -106,5 +106,49 @@ describe("useTranslation", () => {
     )
 
     expect(html).toContain("މެސެޖު")
+  })
+})
+
+describe("format hooks", () => {
+  function Amounts() {
+    const formatNumber = useFormatNumber()
+    const formatCurrency = useFormatCurrency()
+    const { hourCycle } = useConventions()
+
+    return (
+      <p data-testid="amounts" data-hour-cycle={hourCycle}>
+        {formatNumber(1234.5)} | {formatCurrency(1250)} | {formatCurrency(1250, { decimals: 0 }, "en")}
+      </p>
+    )
+  }
+
+  it("follow the translator in context and re-render on a locale or conventions change", () => {
+    const translator = new Translator({ locale: "en" })
+
+    render(
+      <I18nProvider translator={translator}>
+        <Amounts />
+      </I18nProvider>,
+    )
+
+    const amounts = screen.getByTestId("amounts")
+
+    expect(amounts.textContent).toBe("1,234.5 | MVR ⁨1,250.00⁩ | MVR ⁨1,250⁩")
+
+    act(() => translator.setLocale("dv"))
+
+    expect(amounts.textContent).toBe("1,234.5 | ރ. ⁨1,250.00⁩ | MVR ⁨1,250⁩")
+    expect(amounts.dataset.hourCycle).toBe("12")
+
+    act(() => translator.configure({ conventions: { dv: { hourCycle: 24 } } }))
+
+    expect(amounts.dataset.hourCycle).toBe("24")
+  })
+
+  it("use the shared translator without a provider", () => {
+    defaultTranslator.setLocale("dv")
+    render(<Amounts />)
+
+    expect(screen.getByTestId("amounts").textContent).toContain("ރ. ⁨1,250.00⁩")
   })
 })

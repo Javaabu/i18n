@@ -5,7 +5,7 @@
 [![npm](https://img.shields.io/npm/v/@javaabu/i18n)](https://www.npmjs.com/package/@javaabu/i18n)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE.md)
 
-Laravel's `__()`, `trans()` and `trans_choice()` for JavaScript, with the same arguments and the same output. It works with React, Vue, jQuery and vanilla JS, finds the locale from the page, knows RTL, and loads Laravel JS Localization, JSON, gettext, XLIFF, properties and ARB translations.
+Laravel's `__()`, `trans()` and `trans_choice()` for JavaScript, with the same arguments and the same output. It works with React, Vue, jQuery and vanilla JS, finds the locale from the page, knows RTL, and loads Laravel JS Localization, JSON, gettext, XLIFF, properties and ARB translations. It also formats numbers, Rufiyaa amounts and dates for the locale, with Dhivehi month and weekday names through date-fns.
 
 ```vue
 <Forms.Text name="message" :label="__('Message')" />
@@ -30,6 +30,16 @@ configure({ loader: (locale) => import(`../../lang/${locale}.json`) })
 
 __("Welcome, :name!", { name: "Ali" })
 trans_choice("messages.apples", 3)
+```
+
+Numbers, MVR amounts and dates follow the locale too ([Formatting](docs/basic-usage/formatting.md)):
+
+```js
+import { formatCurrency } from "@javaabu/i18n"
+import { formatDate } from "@javaabu/i18n/date-fns" // needs date-fns
+
+formatCurrency(1250) // "ރ. 1,250.00" in Dhivehi
+formatDate("2026-03-12", "d MMMM yyyy") // "12 މާޗު 2026"
 ```
 
 Without a bundler:

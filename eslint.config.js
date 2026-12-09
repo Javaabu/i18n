@@ -15,7 +15,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/react*.tsx", "examples/**/*.tsx"],
+    files: ["src/**/react*.tsx", "src/react*.ts", "examples/**/*.tsx"],
     plugins: { "react-hooks": reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
