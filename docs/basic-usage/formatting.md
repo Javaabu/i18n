@@ -105,6 +105,8 @@ formatRelative(yesterday, new Date(), { locale: dv }) // "އިއްޔެ 9:30 މކ
 format(date, "PPPP", { locale: getDateFnsLocale() })
 ```
 
+The `dv` locale parses full, short and narrow weekdays, including `އާދިއްތަ`, `އާދި` and `އާ`. The `b` and `B` tokens use `މކ` for midnight, night and morning, and `މފ` for noon, afternoon and evening.
+
 For other languages, give date-fns's own locale to `registerDateFnsLocale()`:
 
 ```js

@@ -54,4 +54,14 @@ A failed load is logged with `console.error` and the keys fall back. To handle i
 await ready().catch(showError)
 ```
 
+Use `translator.loadLocale(locale)` to retry a failed load. A successful retry updates subscribers without changing the active locale. The application can choose when to retry, for example when the browser reconnects.
+
+```js
+import { translator } from "@javaabu/i18n"
+
+window.addEventListener("online", () => {
+  translator.loadLocale(translator.getLocale()).catch(showError)
+})
+```
+
 See [File formats](./file-formats) for everything `load()` and the loaders accept.
